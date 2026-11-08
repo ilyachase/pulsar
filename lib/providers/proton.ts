@@ -149,6 +149,7 @@ export function parseProtonAccount(
 
 interface ProtonJson {
   Code?: number;
+  Responses?: { ID?: string; Response?: { Code?: number } }[];
 }
 
 class StaleAppError extends Error {}
@@ -444,7 +445,12 @@ export async function markProtonMessageRead(
       method: 'PUT',
       body: JSON.stringify({ IDs: [message.id] }),
     });
-    if (result.Code !== 1000) return false;
+    // Message actions return a multi-status envelope; inspect the selected message's result.
+    const success =
+      result.Code === 1000 ||
+      (result.Code === 1001 &&
+        result.Responses?.some((r) => r.ID === message.id && r.Response?.Code === 1000));
+    if (!success) return false;
     for (let check = 0; check < 6; check++) {
       if (check > 0) await new Promise((r) => setTimeout(r, 500));
       const after = await unreadMailbox(uid, account.email, Number(localId), appVersion, fetchFn);
