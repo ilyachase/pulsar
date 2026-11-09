@@ -158,6 +158,8 @@ describe('fetchProtonAccounts', () => {
         return new Response('<script src="/assets/static/index.abc.js"></script>');
       if (url.endsWith('/index.abc.js'))
         return new Response('APP_VERSION:"5.0.200.1",clientID:"web-mail"');
+      if (url.endsWith('/auth/refresh'))
+        return Response.json({ Code: options.addressCode === 401 ? 401 : 1000 });
       if (url.includes('/addresses'))
         return Response.json(options.addressCode ? { Code: options.addressCode } : addresses);
       if (url.includes('/sessions/local')) return Response.json(sessions);
@@ -207,6 +209,74 @@ describe('fetchProtonAccounts', () => {
     const { fetchFn } = server({ addressCode: 401 });
     const [account] = await fetchProtonAccounts(fetchFn, async () => [uid]);
     expect(account).toMatchObject({ status: 'signed-out' });
+  });
+
+  it('refreshes an expired session and retries without opening the mail page', async () => {
+    const serverFetch = server().fetchFn;
+    let expired = true;
+    const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/auth/refresh')) {
+        expired = false;
+        expect(init?.method).toBe('POST');
+        expect(init?.credentials).toBe('include');
+        expect(new Headers(init?.headers).get('x-pm-uid')).toBe(uid);
+        return Response.json({ Code: 1000 });
+      }
+      if (expired) return Response.json({ Code: 401 }, { status: 401 });
+      return serverFetch(input, init);
+    });
+    expect(await fetchProtonAccounts(fetchFn, async () => [uid])).toMatchObject([
+      { status: 'ok', email },
+    ]);
+    expect(
+      fetchFn.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh')),
+    ).toHaveLength(1);
+  });
+
+  it('shares a refresh when the unread list and counts expire together', async () => {
+    const serverFetch = server().fetchFn;
+    let refreshed = false;
+    const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/auth/refresh')) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        refreshed = true;
+        return Response.json({ Code: 1000 });
+      }
+      if (url.includes('/messages') && !refreshed)
+        return Response.json({ Code: 401 }, { status: 401 });
+      return serverFetch(input, init);
+    });
+    expect(await fetchProtonAccounts(fetchFn, async () => [uid])).toMatchObject([
+      { status: 'ok', email },
+    ]);
+    expect(
+      fetchFn.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh')),
+    ).toHaveLength(1);
+  });
+
+  it('stops after one refresh if authorization is still rejected', async () => {
+    const fetchFn = vi.fn(async (input: RequestInfo | URL) =>
+      Response.json(
+        { Code: String(input).endsWith('/auth/refresh') ? 1000 : 401 },
+        { status: String(input).endsWith('/auth/refresh') ? 200 : 401 },
+      ),
+    );
+    expect(await fetchProtonAccounts(fetchFn, async () => [uid])).toMatchObject([
+      { status: 'signed-out' },
+    ]);
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps a temporary refresh failure as an error instead of signing out', async () => {
+    const fetchFn = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith('/auth/refresh')
+        ? Response.json({ Code: 503 }, { status: 503 })
+        : Response.json({ Code: 401 }, { status: 401 }),
+    );
+    expect(await fetchProtonAccounts(fetchFn, async () => [uid])).toMatchObject([
+      { status: 'error', error: 'Proton: 503' },
+    ]);
   });
 
   it('reloads the app version when Proton says the client is out of date', async () => {

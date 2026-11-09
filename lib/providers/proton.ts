@@ -31,6 +31,8 @@ const ID = /^[A-Za-z0-9_-]{1,200}={0,2}$/;
 let appVersion = VERIFIED_APP_VERSION;
 /** Cookie uid per mailbox, so marking read does not walk every signed-in session again. */
 const uidByEmail = new Map<string, string>();
+/** Inbox requests can expire together; rotate a session only once at a time. */
+const refreshingSessions = new Map<string, Promise<boolean>>();
 
 export interface ProtonMessage {
   ID?: string;
@@ -154,7 +156,7 @@ interface ProtonJson {
 
 class StaleAppError extends Error {}
 
-async function api(
+async function requestApi(
   path: string,
   uid: string,
   version: string,
@@ -184,6 +186,38 @@ async function api(
   if (json.Code === STALE_APP) throw new StaleAppError();
   if (!response.ok && json.Code == null) throw new Error(`Proton: HTTP ${response.status}`);
   return json;
+}
+
+async function refreshSession(
+  uid: string,
+  version: string,
+  fetchFn: typeof fetch,
+): Promise<boolean> {
+  let pending = refreshingSessions.get(uid);
+  if (!pending) {
+    pending = requestApi('auth/refresh', uid, version, fetchFn, { method: 'POST' })
+      .then((result) => {
+        if (result.Code === 401 || result.Code === 403) return false;
+        if (result.Code !== 1000) throw new Error(`Proton: ${result.Code ?? 'no status'}`);
+        return true;
+      })
+      .finally(() => refreshingSessions.delete(uid));
+    refreshingSessions.set(uid, pending);
+  }
+  return pending;
+}
+
+async function api(
+  path: string,
+  uid: string,
+  version: string,
+  fetchFn: typeof fetch,
+  init: RequestInit = {},
+): Promise<ProtonJson> {
+  const result = await requestApi(path, uid, version, fetchFn, init);
+  if (result.Code !== 401 || !(await refreshSession(uid, version, fetchFn))) return result;
+  // One retry: a revoked session must not cause an endless refresh loop.
+  return requestApi(path, uid, version, fetchFn, init);
 }
 
 async function refreshAppVersion(fetchFn: typeof fetch): Promise<string> {
@@ -466,5 +500,6 @@ export async function markProtonMessageRead(
 export function resetProtonCache(): void {
   appVersion = VERIFIED_APP_VERSION;
   uidByEmail.clear();
+  refreshingSessions.clear();
   pageSessions = [];
 }
