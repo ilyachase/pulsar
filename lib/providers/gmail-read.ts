@@ -46,7 +46,11 @@ export async function markGmailMessageRead(
     // Account slots can change after sign-out. Never mutate an unverified account slot.
     const before = await unread();
     if (!before) return false;
-    if (!before.messages.some((message) => message.url === url)) return false;
+    // Already read elsewhere (another tab, the phone) before this click: the goal is reached.
+    // A truncated feed (more unread than it lists) may have pushed the message out instead.
+    if (!before.messages.some((message) => message.url === url)) {
+      return before.unreadCount <= before.messages.length;
+    }
     const page = await request(base);
     if (!page.ok) return false;
     const ik = (await page.text()).match(/ID_KEY\s*=\s*['"]([^'"]+)['"]/)?.[1];

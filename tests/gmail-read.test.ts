@@ -9,6 +9,7 @@ const accountId = 'gmail:test.user@gmail.com';
 
 function server(
   options: {
+    before?: string;
     after?: string;
     html?: string;
     status?: number;
@@ -27,7 +28,9 @@ function server(
     }
     if (href.endsWith('feed/atom')) {
       const body =
-        !posted || checks++ < (options.delayChecks ?? 0) ? feed : (options.after ?? readFeed);
+        !posted || checks++ < (options.delayChecks ?? 0)
+          ? (options.before ?? feed)
+          : (options.after ?? readFeed);
       return new Response(body);
     }
     return new Response(options.html ?? "var ID_KEY = 'test-account-key';");
@@ -87,6 +90,21 @@ describe('markGmailMessageRead', () => {
       expect(deps.fetchFn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
     },
   );
+
+  it('treats a message already read elsewhere as read without sending an action', async () => {
+    // The feed lists every unread message, and the selected one is not among them
+    const deps = server({ before: readFeed.replace('<fullcount>27<', '<fullcount>1<') });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(true);
+    expect(deps.fetchFn).toHaveBeenCalledTimes(1);
+    expect(deps.getCookie).not.toHaveBeenCalled();
+  });
+
+  it('does not claim a read when a truncated feed may have pushed the message out', async () => {
+    // 27 unread but only some listed: absence proves nothing
+    const deps = server({ before: readFeed });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(false);
+    expect(deps.fetchFn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  });
 
   it('does not report a rejected action as read', async () => {
     expect(await markGmailMessageRead(url, accountId, server({ status: 403 }))).toBe(false);
