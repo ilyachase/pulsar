@@ -18,6 +18,7 @@ popup:
   markRead: Marquer comme lu
   markShownRead: Marquer les messages affichés comme lus
   markShownFailed: "Messages non marqués comme lus : $1"
+  confirmSignIn: "Confirmez votre connexion pour marquer les messages comme lus"
   settings: Paramètres
   refresh: Vérifier maintenant
   checking: Vérification des e-mails…

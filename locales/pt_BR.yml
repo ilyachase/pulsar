@@ -18,6 +18,7 @@ popup:
   markRead: Marcar como lida
   markShownRead: Marcar as mensagens exibidas como lidas
   markShownFailed: "Não foi possível marcar como lidas: $1"
+  confirmSignIn: "Confirme seu login para marcar mensagens como lidas"
   settings: Configurações
   refresh: Verificar agora
   checking: Verificando e-mails…

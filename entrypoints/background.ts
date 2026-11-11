@@ -237,7 +237,7 @@ async function openAccountMessage(accountId: string, messageId: string): Promise
     (async () => {
       await onOpened(accountId, messageId);
       if (account.provider !== 'gmail') return;
-      if (await markGmailMessageRead(message.url, account.id)) return;
+      if ((await markGmailMessageRead(message.url, account.id)) === true) return;
       // Release optimistic hiding on failure and let the service decide the unread state.
       // Finish an older poll before removing the marker so it cannot put it back.
       await inFlight?.catch(() => undefined);

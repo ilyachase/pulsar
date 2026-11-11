@@ -245,7 +245,9 @@ function renderAccount(a: Account, index: number): HTMLElement {
   card.append(renderHead(a, index, count));
   for (const m of a.messages.slice(0, shownMessages)) card.append(renderMessage(a, m));
   const job = readJobs[a.id];
-  if (job?.status === 'error') {
+  if (job?.status === 'error' && job.signInUrl) {
+    card.append(renderConfirmSignIn(a, job.signInUrl));
+  } else if (job?.status === 'error') {
     const error = wa('wa-callout', {
       variant: 'danger',
       size: 's',
@@ -258,6 +260,31 @@ function renderAccount(a: Account, index: number): HTMLElement {
     card.append(error);
   }
   return card;
+}
+
+/** The service wants the sign-in confirmed before it marks mail read: same look as "not signed in" */
+function renderConfirmSignIn(a: Account, signInUrl: string): HTMLElement {
+  const callout = wa('wa-callout', {
+    class: 'problem',
+    variant: 'neutral',
+    appearance: 'filled',
+    size: 's',
+  });
+  const calloutIcon = icon('log-in');
+  calloutIcon.slot = 'icon';
+  const body = el('div', 'problem-body');
+  const action = wa('wa-button', { size: 's', variant: 'brand' });
+  action.textContent = i18n.t('popup.signIn');
+  action.addEventListener('click', async () => {
+    // The prompt is answered by opening the page; a later attempt reports its own result
+    const jobs = { ...(await readShownJobsItem.getValue()) };
+    delete jobs[a.id];
+    await readShownJobsItem.setValue(jobs);
+    open(signInUrl);
+  });
+  body.append(el('span', undefined, i18n.t('popup.confirmSignIn')), action);
+  callout.append(calloutIcon, body);
+  return callout;
 }
 
 function renderProblem(a: Account, index: number): HTMLElement {

@@ -16,6 +16,7 @@ popup:
   markRead: Als gelesen markieren
   markShownRead: Angezeigte Nachrichten als gelesen markieren
   markShownFailed: "Nicht als gelesen markiert: $1"
+  confirmSignIn: "Bestätigen Sie Ihre Anmeldung, um Nachrichten als gelesen zu markieren"
   settings: Einstellungen
   refresh: Jetzt prüfen
   checking: E-Mails werden geprüft…

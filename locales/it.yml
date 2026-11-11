@@ -18,6 +18,7 @@ popup:
   markRead: Segna come letto
   markShownRead: Segna come letti i messaggi mostrati
   markShownFailed: "Messaggi non segnati come letti: $1"
+  confirmSignIn: "Conferma l'accesso per segnare i messaggi come letti"
   settings: Impostazioni
   refresh: Controlla ora
   checking: Controllo della posta…

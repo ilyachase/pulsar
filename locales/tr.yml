@@ -16,6 +16,7 @@ popup:
   markRead: Okundu olarak işaretle
   markShownRead: Gösterilen iletileri okundu olarak işaretle
   markShownFailed: "Okundu olarak işaretlenemeyen: $1"
+  confirmSignIn: "İletileri okundu olarak işaretlemek için oturumunuzu doğrulayın"
   settings: Ayarlar
   refresh: Şimdi kontrol et
   checking: E-postalar kontrol ediliyor…

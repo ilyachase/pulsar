@@ -14,6 +14,7 @@ popup:
   markRead: Tandai sudah dibaca
   markShownRead: Tandai pesan yang ditampilkan sebagai sudah dibaca
   markShownFailed: "Gagal ditandai sebagai sudah dibaca: $1"
+  confirmSignIn: "Konfirmasi login untuk menandai pesan sebagai sudah dibaca"
   settings: Setelan
   refresh: Periksa sekarang
   checking: Memeriksa email…

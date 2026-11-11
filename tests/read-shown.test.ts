@@ -77,6 +77,15 @@ describe('readShownMessages', () => {
       pendingIds: [],
     });
   });
+  it('reports a sign-in to confirm and stops asking the service for the remaining messages', async () => {
+    const confirmed = vi.fn(async () => {});
+    const signInUrl = 'https://mail.google.com/mail/u/2/spreauth';
+    const mark = vi.fn(async (m: Message) => (m.id === 'a' ? true : { signInUrl }));
+    const result = await readShownMessages(account.messages, mark, confirmed, async () => {});
+    expect(result).toEqual({ total: 3, processed: 3, failed: 2, signInUrl });
+    expect(mark.mock.calls.map(([m]) => m.id)).toEqual(['a', 'b']);
+    expect(confirmed).toHaveBeenCalledTimes(1);
+  });
   it('waits for each confirmation before beginning the next message', async () => {
     const events: string[] = [];
     await readShownMessages(

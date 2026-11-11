@@ -1,4 +1,5 @@
 import { parseGmailFeed } from './gmail';
+import type { MarkReadResult } from './types';
 
 const VERIFY_ATTEMPTS = 6;
 const VERIFY_INTERVAL_MS = 1_000;
@@ -18,7 +19,7 @@ export async function markGmailMessageRead(
   url: string,
   accountId: string,
   dependencies: Partial<Dependencies> = {},
-): Promise<boolean> {
+): Promise<MarkReadResult> {
   const target = url.match(/^https:\/\/mail\.google\.com\/mail\/u\/(\d+)\/#inbox\/([0-9a-f]+)$/i);
   if (!target) return false;
   const [, index, messageId] = target;
@@ -78,7 +79,10 @@ export async function markGmailMessageRead(
       ]),
     );
     const response = await request(`${base}s/?${query}`, { method: 'POST', body });
-    if (!response.ok || (await response.text()).includes('/spreauth')) return false;
+    if (!response.ok) return false;
+    // Google wants the password again before it accepts actions for this account. The address
+    // is built here, never taken from the response.
+    if ((await response.text()).includes('/spreauth')) return { signInUrl: `${base}spreauth` };
 
     for (let attempt = 0; attempt < VERIFY_ATTEMPTS; attempt++) {
       if (attempt > 0) await wait(VERIFY_INTERVAL_MS);

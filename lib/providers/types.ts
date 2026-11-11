@@ -30,6 +30,9 @@ export interface State {
 /** Max messages per account (the Gmail Atom feed limit) */
 export const MAX_MESSAGES = 20;
 
+/** signInUrl: the service refuses actions until the user confirms the sign-in on that page. */
+export type MarkReadResult = boolean | { signInUrl: string };
+
 export function signedOut(provider: ProviderId, name: string, loginUrl: string): Account {
   return {
     id: `${provider}:signed-out`,

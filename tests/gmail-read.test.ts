@@ -88,12 +88,18 @@ describe('markGmailMessageRead', () => {
     },
   );
 
-  it.each([{ status: 403 }, { response: '<a href="/spreauth">Permission needed</a>' }])(
-    'does not report a rejected action as read: %j',
-    async (options) => {
-      expect(await markGmailMessageRead(url, accountId, server(options))).toBe(false);
-    },
-  );
+  it('does not report a rejected action as read', async () => {
+    expect(await markGmailMessageRead(url, accountId, server({ status: 403 }))).toBe(false);
+  });
+
+  it('asks to confirm the sign-in of that account slot when Google wants the password again', async () => {
+    const deps = server({ response: '<scr "https://evil.test/mail/u/9/spreauth"' });
+    expect(await markGmailMessageRead(url, accountId, deps)).toEqual({
+      signInUrl: 'https://mail.google.com/mail/u/1/spreauth',
+    });
+    // No point verifying the feed: the action was not accepted
+    expect(deps.wait).not.toHaveBeenCalled();
+  });
 
   it('does not accept HTTP 200 if the message remains unread', async () => {
     const deps = server({ after: feed });

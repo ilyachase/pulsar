@@ -19,6 +19,7 @@ popup:
   markRead: Mark as read
   markShownRead: Mark shown messages as read
   markShownFailed: "Couldn't mark as read: $1"
+  confirmSignIn: "Confirm your sign-in to mark messages as read"
   settings: Settings
   refresh: Check now
   checking: Checking mail…

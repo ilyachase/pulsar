@@ -1,6 +1,12 @@
 import { storage } from 'wxt/utils/storage';
 import { canMarkMessagesRead } from './providers/read-capabilities';
-import { type Account, MAX_MESSAGES, type Message, type State } from './providers/types';
+import {
+  type Account,
+  MAX_MESSAGES,
+  type MarkReadResult,
+  type Message,
+  type State,
+} from './providers/types';
 import { markRead } from './state';
 
 export interface ReadShownJob {
@@ -9,6 +15,8 @@ export interface ReadShownJob {
   failed: number;
   status: 'running' | 'error';
   pendingIds?: string[];
+  /** The failure is a sign-in the user has to confirm on this page, not a plain error. */
+  signInUrl?: string;
 }
 
 export type ReadShownJobs = Record<string, ReadShownJob>;
@@ -43,10 +51,10 @@ export function requestedShownMessages(account: Account, ids: unknown): Message[
 /** Settle the optimistic snapshot sequentially: confirmed reads stay hidden, failures return. */
 export async function readShownMessages(
   messages: Message[],
-  markRead: (message: Message) => Promise<boolean>,
+  markRead: (message: Message) => Promise<MarkReadResult>,
   confirmed: (message: Message) => Promise<void>,
   progress: (job: ReadShownJob) => Promise<void>,
-): Promise<Pick<ReadShownJob, 'total' | 'processed' | 'failed'>> {
+): Promise<Pick<ReadShownJob, 'total' | 'processed' | 'failed' | 'signInUrl'>> {
   const job: ReadShownJob = {
     total: messages.length,
     processed: 0,
@@ -55,19 +63,28 @@ export async function readShownMessages(
     pendingIds: messages.map((message) => message.id),
   };
   for (const message of messages) {
-    let success = false;
-    try {
-      success = await markRead(message);
-    } catch {
-      // One failed message must not prevent the rest of the shown snapshot being processed.
+    let result: MarkReadResult = false;
+    // Until the sign-in is confirmed the service refuses every message: don't ask for the rest.
+    if (!job.signInUrl) {
+      try {
+        result = await markRead(message);
+      } catch {
+        // One failed message must not prevent the rest of the shown snapshot being processed.
+      }
     }
-    if (success) await confirmed(message);
+    if (result === true) await confirmed(message);
     else job.failed++;
+    if (typeof result === 'object') job.signInUrl = result.signInUrl;
     job.processed++;
     job.pendingIds = job.pendingIds?.filter((id) => id !== message.id);
     await progress({ ...job });
   }
-  return { total: job.total, processed: job.processed, failed: job.failed };
+  return {
+    total: job.total,
+    processed: job.processed,
+    failed: job.failed,
+    ...(job.signInUrl ? { signInUrl: job.signInUrl } : {}),
+  };
 }
 
 /** A worker interrupted mid-operation leaves a retryable error, never a permanent spinner. */
