@@ -301,7 +301,17 @@ function renderProblem(a: Account, index: number): HTMLElement {
   const body = el('div', 'problem-body');
   const action = wa('wa-button', { size: 's', variant: isError ? 'danger' : 'brand' });
   action.textContent = isError ? i18n.t('popup.retry') : i18n.t('popup.signIn');
-  action.addEventListener('click', () => (isError ? void refresh() : open(a.inboxUrl)));
+  action.addEventListener('click', async () => {
+    if (!isError) return open(a.inboxUrl);
+    // The check takes seconds; the same error coming back again must not look like a dead click
+    if (action.hasAttribute('loading')) return;
+    action.setAttribute('loading', '');
+    try {
+      await refresh();
+    } finally {
+      action.removeAttribute('loading');
+    }
+  });
   body.append(
     el(
       'span',
