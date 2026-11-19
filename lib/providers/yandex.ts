@@ -246,7 +246,11 @@ export async function markYandexMessageRead(
         host,
         session,
       );
-      if (!before.messages.some((m) => m.id === message.id)) return false;
+      // Already read elsewhere (the web interface, the phone) before this click: the goal is reached.
+      // A truncated list (more unread than it lists) may have pushed the message out instead.
+      if (!before.messages.some((m) => m.id === message.id)) {
+        return before.unreadCount <= before.messages.length;
+      }
       const response = await fetchFn(`https://${host}/web-api/models/liza1?_m=do-messages`, {
         method: 'POST',
         credentials: 'include',

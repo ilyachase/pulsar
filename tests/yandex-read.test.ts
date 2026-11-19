@@ -81,6 +81,29 @@ describe('markYandexMessageRead', () => {
       expect(await markYandexMessageRead(account, message, server(options))).toBe(false);
     },
   );
+  it('treats a message already read elsewhere as read without marking anything', async () => {
+    const readElsewhere = structuredClone(data);
+    const [messages, counter] = readElsewhere.models!;
+    messages!.data!.message = messages!.data!.message!.filter((m) => m.mid !== message.id);
+    // The list now holds every unread message: nothing was pushed out.
+    counter!.data!.counters!.unread = messages!.data!.message!.filter((m) => m.new).length;
+    const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === 'POST' ? Response.json(readElsewhere) : server()(input, init),
+    );
+    expect(await markYandexMessageRead(account, message, fetchFn)).toBe(true);
+    expect(fetchFn.mock.calls.some(([url]) => String(url).includes('_m=do-messages'))).toBe(false);
+  });
+  it('fails when a truncated unread list may have pushed the message out', async () => {
+    const truncated = structuredClone(data);
+    const messages = truncated.models![0]!;
+    messages.data!.message = messages.data!.message!.filter((m) => m.mid !== message.id);
+    // The fixture's counter still reports more unread mail than the list holds.
+    const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === 'POST' ? Response.json(truncated) : server()(input, init),
+    );
+    expect(await markYandexMessageRead(account, message, fetchFn)).toBe(false);
+    expect(fetchFn.mock.calls.some(([url]) => String(url).includes('_m=do-messages'))).toBe(false);
+  });
   it('refreshes stale credentials for a rejected ckey and retries once', async () => {
     const fetchFn = server({ stale: true });
     // The first rejected mutation must leave the before-list unchanged.
