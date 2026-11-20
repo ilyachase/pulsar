@@ -91,3 +91,7 @@ proton:
 
 workmail:
   noInbox: no Inbox folder
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: no Inbox folder

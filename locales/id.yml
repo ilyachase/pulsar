@@ -86,3 +86,7 @@ proton:
 
 workmail:
   noInbox: folder Kotak Masuk tidak ada
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: folder Kotak Masuk tidak ada

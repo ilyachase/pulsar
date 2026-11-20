@@ -93,3 +93,7 @@ proton:
 
 workmail:
   noInbox: нет папки «Входящие»
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: нет папки «Входящие»

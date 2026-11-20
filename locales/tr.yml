@@ -88,3 +88,7 @@ proton:
 
 workmail:
   noInbox: Gelen Kutusu klasörü yok
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: Gelen Kutusu klasörü yok

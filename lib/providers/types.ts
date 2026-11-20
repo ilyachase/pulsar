@@ -1,4 +1,4 @@
-export type ProviderId = 'gmail' | 'yandex' | 'mailru' | 'proton' | 'workmail';
+export type ProviderId = 'gmail' | 'yandex' | 'mailru' | 'proton' | 'workmail' | 'timeweb';
 
 export interface Message {
   id: string;

@@ -86,3 +86,7 @@ proton:
 
 workmail:
   noInbox: 受信トレイ フォルダがありません
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: 受信トレイ フォルダがありません

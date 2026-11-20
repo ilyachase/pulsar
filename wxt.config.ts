@@ -25,6 +25,8 @@ export default defineConfig({
       'https://e.mail.ru/*',
       'https://portal.mail.ru/*',
       'https://mail.proton.me/*',
+      'https://mail.timeweb.com/*',
+      'https://api-mail.timeweb.com/*',
     ],
     action: { default_title: 'Pulsar' },
   },

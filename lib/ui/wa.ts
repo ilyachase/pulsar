@@ -72,6 +72,9 @@ const ICONS: Record<string, string> = {
   // Amazon WorkMail mark, redrawn from the web client's favicon: a green envelope frame + flap
   workmail:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#69a543"><path fill-rule="evenodd" d="M0 0h32v32H0zM3 3v26h26V3z"/><path d="M3.5 3h25L16 15.5z"/></g></svg>',
+  // Timeweb mark, redrawn from mail.timeweb.com's favicon: a white chevron on a blue tile
+  timeweb:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#2d7cff"/><path fill="none" stroke="#fff" stroke-width="3.4" d="m9.6 5.3 6.8 6.7-6.8 6.7"/></svg>',
   // Donation services for the "Support the author" link (from the PAC Proxy Manager extension);
   // the Buy Me a Coffee outline follows the text color so it shows in the dark theme too
   boosty:

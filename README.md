@@ -36,6 +36,8 @@ entrypoints/popup/          list from storage.local, the ⟳ button triggers a c
 entrypoints/options/        settings page: theme, check interval
 lib/providers/gmail.ts      https://mail.google.com/mail/u/N/feed/atom, N = 0, 1, … until an account repeats
 lib/providers/yandex.ts     ckey from the mail.yandex.ru HTML → POST /web-api/models/liza1 (messages, only_new)
+lib/providers/timeweb.ts    api-mail.timeweb.com: /directory, /linked-mailbox, /messages (onlyUnseen)
+entrypoints/timeweb.content.ts  reports the signed-in mailbox and its CSRF token from mail.timeweb.com
 lib/badge.ts                badge text, color, and tooltip
 ```
 
@@ -47,3 +49,4 @@ To add a provider, write `lib/providers/<name>.ts` with an `async () => Account[
 
 - Gmail: only unread emails in "Inbox", at most 20 per account (a limit of the Atom feed).
 - Yandex: one account (whichever is active in the browser session).
+- Timeweb Mail: the mailbox you're signed in to at mail.timeweb.com plus the mailboxes linked to it there ("Add account"). Its address and the right to mark mail read come from the mail page, so open mail.timeweb.com once after signing in.

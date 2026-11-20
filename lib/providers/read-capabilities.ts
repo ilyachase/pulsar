@@ -7,6 +7,7 @@ export function canMarkMessagesRead(provider: ProviderId): boolean {
     provider === 'yandex' ||
     provider === 'workmail' ||
     provider === 'mailru' ||
-    provider === 'proton'
+    provider === 'proton' ||
+    provider === 'timeweb'
   );
 }

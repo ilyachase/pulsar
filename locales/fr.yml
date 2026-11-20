@@ -90,3 +90,7 @@ proton:
 
 workmail:
   noInbox: dossier Boîte de réception introuvable
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: dossier Boîte de réception introuvable

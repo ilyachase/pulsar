@@ -90,3 +90,7 @@ proton:
 
 workmail:
   noInbox: no hay carpeta Bandeja de entrada
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: no hay carpeta Bandeja de entrada

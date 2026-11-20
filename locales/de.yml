@@ -88,3 +88,7 @@ proton:
 
 workmail:
   noInbox: Ordner „Posteingang“ fehlt
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: Ordner „Posteingang“ fehlt

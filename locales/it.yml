@@ -90,3 +90,7 @@ proton:
 
 workmail:
   noInbox: cartella Posta in arrivo non trovata
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: cartella Posta in arrivo non trovata

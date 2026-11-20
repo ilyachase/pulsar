@@ -90,3 +90,7 @@ proton:
 
 workmail:
   noInbox: pasta Caixa de entrada não encontrada
+
+timeweb:
+  name: Timeweb Mail
+  noInbox: pasta Caixa de entrada não encontrada
