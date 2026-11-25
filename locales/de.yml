@@ -15,6 +15,7 @@ noSubject: (kein Betreff)
 popup:
   markRead: Als gelesen markieren
   markShownRead: Angezeigte Nachrichten als gelesen markieren
+  markAllRead: Angezeigte Nachrichten in allen Postfächern als gelesen markieren
   markShownFailed: "Nicht als gelesen markiert: $1"
   confirmSignIn: "Bestätigen Sie Ihre Anmeldung, um Nachrichten als gelesen zu markieren"
   settings: Einstellungen

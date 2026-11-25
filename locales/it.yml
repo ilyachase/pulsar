@@ -17,6 +17,7 @@ noSubject: (nessun oggetto)
 popup:
   markRead: Segna come letto
   markShownRead: Segna come letti i messaggi mostrati
+  markAllRead: Segna come letti i messaggi mostrati di tutte le caselle
   markShownFailed: "Messaggi non segnati come letti: $1"
   confirmSignIn: "Conferma l'accesso per segnare i messaggi come letti"
   settings: Impostazioni

@@ -17,6 +17,7 @@ noSubject: (sans objet)
 popup:
   markRead: Marquer comme lu
   markShownRead: Marquer les messages affichés comme lus
+  markAllRead: Marquer comme lus les messages affichés de toutes les boîtes
   markShownFailed: "Messages non marqués comme lus : $1"
   confirmSignIn: "Confirmez votre connexion pour marquer les messages comme lus"
   settings: Paramètres

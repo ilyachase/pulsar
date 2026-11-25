@@ -381,3 +381,6 @@ wa-skeleton {
   justify-content: center;
   gap: var(--wa-space-xs);
 }
+#read-all[hidden] {
+  display: none;
+}

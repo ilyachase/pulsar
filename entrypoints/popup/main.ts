@@ -31,6 +31,7 @@ const summary = document.getElementById('summary') as HTMLElement;
 const logo = document.getElementById('logo') as unknown as SVGSVGElement;
 const refreshBtn = document.getElementById('refresh') as HTMLElement;
 const settingsBtn = document.getElementById('settings') as HTMLElement;
+const readAllBtn = document.getElementById('read-all') as HTMLElement;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -107,6 +108,23 @@ async function markShownRead(
     };
     rerender();
   }
+}
+
+/** Mailboxes whose shown messages the header button marks read: the same set each card's button would */
+function readableAccounts(accounts: Account[]): Account[] {
+  return accounts.filter(
+    (a) =>
+      !undoable.has(a.id) &&
+      canMarkMessagesRead(a.provider) &&
+      a.status === 'ok' &&
+      a.messages.length > 0 &&
+      readJobs[a.id]?.status !== 'running',
+  );
+}
+
+function markAllShownRead(): void {
+  const state = lastState && optimisticReadState(lastState, readJobs);
+  for (const a of readableAccounts(state?.accounts ?? [])) void markShownRead(a);
 }
 
 function renderMessage(account: Account, m: Message): HTMLElement {
@@ -359,6 +377,7 @@ function render(state: State | undefined, animate = false): void {
   list.classList.toggle('enter', animate);
   list.replaceChildren();
   if (!state) {
+    readAllBtn.hidden = true;
     summary.textContent = i18n.t('popup.checking');
     for (let i = 0; i < 3; i++) list.append(wa('wa-skeleton', { effect: 'sheen' }));
     return;
@@ -368,6 +387,7 @@ function render(state: State | undefined, animate = false): void {
   const mailboxes = state.accounts.filter((a) => !isSignInPrompt(a));
   const ok = mailboxes.filter((a) => a.status === 'ok');
   const total = ok.reduce((s, a) => s + a.unreadCount, 0);
+  readAllBtn.hidden = readableAccounts(mailboxes).length === 0;
 
   summary.replaceChildren();
   if (mailboxes.length === 0 && undoable.size === 0) {
@@ -429,6 +449,7 @@ async function refresh(silent = false): Promise<void> {
 }
 
 refreshBtn.addEventListener('click', () => void refresh());
+readAllBtn.addEventListener('click', markAllShownRead);
 settingsBtn.addEventListener('click', () => {
   void browser.runtime.openOptionsPage();
   window.close();

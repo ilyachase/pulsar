@@ -17,6 +17,7 @@ noSubject: (sin asunto)
 popup:
   markRead: Marcar como leído
   markShownRead: Marcar los mensajes mostrados como leídos
+  markAllRead: Marcar como leídos los mensajes mostrados de todos los buzones
   markShownFailed: "No se pudieron marcar como leídos: $1"
   confirmSignIn: "Confirma tu inicio de sesión para marcar mensajes como leídos"
   settings: Configuración

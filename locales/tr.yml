@@ -15,6 +15,7 @@ noSubject: (konu yok)
 popup:
   markRead: Okundu olarak işaretle
   markShownRead: Gösterilen iletileri okundu olarak işaretle
+  markAllRead: Tüm posta kutularında gösterilen iletileri okundu olarak işaretle
   markShownFailed: "Okundu olarak işaretlenemeyen: $1"
   confirmSignIn: "İletileri okundu olarak işaretlemek için oturumunuzu doğrulayın"
   settings: Ayarlar

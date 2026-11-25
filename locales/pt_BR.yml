@@ -17,6 +17,7 @@ noSubject: (sem assunto)
 popup:
   markRead: Marcar como lida
   markShownRead: Marcar as mensagens exibidas como lidas
+  markAllRead: Marcar como lidas as mensagens exibidas de todas as caixas
   markShownFailed: "Não foi possível marcar como lidas: $1"
   confirmSignIn: "Confirme seu login para marcar mensagens como lidas"
   settings: Configurações
