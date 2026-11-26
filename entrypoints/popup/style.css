@@ -126,7 +126,7 @@ wa-card::part(header) {
   display: flex;
   align-items: center;
   gap: var(--wa-space-s);
-  padding: var(--wa-space-xs) var(--wa-space-2xs) var(--wa-space-xs) var(--wa-space-s);
+  padding: var(--wa-space-xs) 0 var(--wa-space-xs) var(--wa-space-s);
   cursor: pointer;
 }
 /* The header button's overlay covers the whole row, so the row opens the inbox anywhere
@@ -159,6 +159,16 @@ wa-card::part(header) {
   color: var(--wa-color-text-quiet);
   opacity: 0;
   transition: opacity var(--wa-transition-fast);
+}
+/* A bare icon right after the address: no fill on hover, only the icon darkens */
+.copy::part(button) {
+  aspect-ratio: auto;
+  padding-inline: var(--wa-space-2xs);
+  background: none;
+}
+.copy::part(button):hover,
+.copy::part(button):focus-visible {
+  color: var(--wa-color-text-normal);
 }
 .email {
   font-weight: var(--wa-font-weight-semibold);
