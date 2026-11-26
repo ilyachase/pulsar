@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/badge/badge.js';
 import '@awesome.me/webawesome/dist/components/button/button.js';
 import '@awesome.me/webawesome/dist/components/callout/callout.js';
 import '@awesome.me/webawesome/dist/components/card/card.js';
+import '@awesome.me/webawesome/dist/components/copy-button/copy-button.js';
 import '@awesome.me/webawesome/dist/components/icon/icon.js';
 import '@awesome.me/webawesome/dist/components/skeleton/skeleton.js';
 import { addDisconnected, removeDisconnected, toDisconnected } from '@/lib/disconnected';
@@ -203,7 +204,7 @@ function renderUndo(id: string, a: Account): HTMLElement {
 }
 
 /**
- * [provider · address · "open inbox"] [disconnect] [mark shown read] [count]: related actions stay together,
+ * [provider · address] [copy] ["open inbox"] [disconnect] [mark shown read] [count]: related actions stay together,
  * the hover-only buttons take their room from the address, so nothing moves when they appear.
  */
 function renderHead(a: Account, index: number, count?: HTMLElement): HTMLElement {
@@ -212,19 +213,22 @@ function renderHead(a: Account, index: number, count?: HTMLElement): HTMLElement
   const head = el('button', 'head');
   head.type = 'button';
   head.title = a.status === 'signed-out' ? i18n.t('popup.signIn') : i18n.t('popup.openInbox');
-  const who = el('span', 'who');
-  who.append(el('span', 'email', a.email));
-  const openHint = el('span', 'open', i18n.t('popup.openInbox'));
-  openHint.append(icon('external'));
-  head.append(icon(providerIcon(a), { class: 'provider' }), who, openHint);
+  head.append(icon(providerIcon(a), { class: 'provider' }), el('span', 'email', a.email));
   head.addEventListener('click', () => open(a.inboxUrl));
+  // Buttons can't nest, so the copy button sits beside the header button; the header button's
+  // overlay still covers the whole row, and the hint is decoration under it
+  // Some mailboxes show the service name until the address is known: nothing to copy then
+  const copy = a.email.includes('@') ? wa('wa-copy-button', { class: 'copy', value: a.email }) : '';
+  const openHint = el('span', 'open', i18n.t('popup.openInbox'));
+  openHint.setAttribute('aria-hidden', 'true');
+  openHint.append(icon('external'));
   const off = wa('wa-button', { class: 'disconnect', appearance: 'plain', size: 's' });
   off.title = i18n.t('popup.disconnectHint');
   off.append(icon('unplug', { label: i18n.t('popup.disconnect') }));
   off.addEventListener('click', () => void disconnect(a, index));
   const job = readJobs[a.id];
   const busy = job?.status === 'running';
-  bar.append(head);
+  bar.append(head, copy, openHint);
   if (busy) off.setAttribute('disabled', '');
   bar.append(off);
   if (canMarkMessagesRead(a.provider) && a.status === 'ok' && a.messages.length > 0) {
@@ -241,9 +245,8 @@ function renderHead(a: Account, index: number, count?: HTMLElement): HTMLElement
     bar.append(read);
   }
   if (count) {
-    // Outside the header button (buttons can't nest), but a click on it still opens the inbox.
+    // Outside the header button, but under its overlay: a click on it still opens the inbox
     count.classList.add('count');
-    count.addEventListener('click', () => open(a.inboxUrl));
     bar.append(count);
   }
   return bar;
