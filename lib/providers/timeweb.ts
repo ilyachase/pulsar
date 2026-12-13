@@ -25,6 +25,8 @@ import { type Account, failed, MAX_MESSAGES, type Message, signedOut } from './t
 const API = 'https://api-mail.timeweb.com';
 const WEB = 'https://mail.timeweb.com';
 export const TIMEWEB_LOGIN_URL = `${WEB}/login`;
+/** The web mail of the browser's current session (it sends a signed-out visitor to /login) */
+export const TIMEWEB_MAIL_URL = `${WEB}/`;
 const INBOX = 'INBOX';
 const ID = /^\d{1,15}$/;
 /** The web client's CSRF tokens are UUIDs */

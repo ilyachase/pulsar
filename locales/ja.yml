@@ -24,7 +24,7 @@ popup:
   openInbox: 受信トレイを開く
   signIn: ログイン
   retry: 再試行
-  notSignedIn: ログインしていません
+  sessionExpired: ログインの有効期限が切れました
   checkFailed: "確認できませんでした: $1"
   unknownError: 不明なエラー
   disconnect: "切断"

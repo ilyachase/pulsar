@@ -31,7 +31,7 @@ popup:
   openInbox: Открыть ящик
   signIn: Войти
   retry: Повторить
-  notSignedIn: Не выполнен вход
+  sessionExpired: Вход истёк
   checkFailed: "Не удалось проверить: $1"
   unknownError: неизвестная ошибка
   disconnect: "Отключить"

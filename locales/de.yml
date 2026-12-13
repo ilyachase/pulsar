@@ -26,7 +26,7 @@ popup:
   openInbox: Posteingang öffnen
   signIn: Anmelden
   retry: Erneut versuchen
-  notSignedIn: Nicht angemeldet
+  sessionExpired: Sitzung abgelaufen
   checkFailed: "Prüfung fehlgeschlagen: $1"
   unknownError: unbekannter Fehler
   disconnect: "Trennen"

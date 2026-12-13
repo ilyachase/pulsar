@@ -26,7 +26,7 @@ popup:
   openInbox: Gelen kutusunu aç
   signIn: Oturum aç
   retry: Tekrar dene
-  notSignedIn: Oturum açılmadı
+  sessionExpired: Oturumun süresi doldu
   checkFailed: "Kontrol edilemedi: $1"
   unknownError: bilinmeyen hata
   disconnect: "Bağlantıyı kes"

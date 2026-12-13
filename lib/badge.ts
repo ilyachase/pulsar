@@ -9,7 +9,8 @@ export function computeBadge(all: Account[]): Badge {
   // Services the user never signed in to are not "signed-out mailboxes"
   const accounts = all.filter((a) => !isSignInPrompt(a));
   const ok = accounts.filter((a) => a.status === 'ok');
-  const errors = accounts.filter((a) => a.status === 'error');
+  // A failed check and a mailbox whose sign-in ended both need the user: the popup shows which
+  const errors = accounts.filter((a) => a.status !== 'ok');
   const unread = ok.reduce((sum, a) => sum + a.unreadCount, 0);
 
   if (ok.length === 0) {

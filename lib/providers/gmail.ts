@@ -8,7 +8,7 @@ import { type Account, failed, MAX_MESSAGES, type Message, signedOut } from './t
  * feed of an already-seen account (or 401), so we stop at the first repeated email.
  */
 const MAX_ACCOUNTS = 10;
-const LOGIN_URL =
+export const GMAIL_LOGIN_URL =
   'https://accounts.google.com/ServiceLogin?service=mail&continue=https://mail.google.com/mail/';
 
 const parser = new XMLParser({
@@ -114,5 +114,5 @@ export async function fetchGmailAccounts(fetchFn: typeof fetch = fetch): Promise
     accounts.push(account);
   }
 
-  return accounts.length > 0 ? accounts : [signedOut('gmail', 'Gmail', LOGIN_URL)];
+  return accounts.length > 0 ? accounts : [signedOut('gmail', 'Gmail', GMAIL_LOGIN_URL)];
 }

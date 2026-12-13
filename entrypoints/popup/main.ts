@@ -308,12 +308,14 @@ function renderConfirmSignIn(a: Account, signInUrl: string): HTMLElement {
   return callout;
 }
 
+/** A failed check (retry), or a known mailbox whose sign-in ended (sign in again) */
 function renderProblem(a: Account, index: number): HTMLElement {
   const isError = a.status === 'error';
   const card = wa('wa-card', { 'with-header': true });
   const callout = wa('wa-callout', {
     class: 'problem',
-    variant: isError ? 'danger' : 'neutral',
+    // Unchecked mail is easy to miss: it must stand out among quiet mailboxes
+    variant: isError ? 'danger' : 'warning',
     appearance: 'filled',
     size: 's',
   });
@@ -339,7 +341,7 @@ function renderProblem(a: Account, index: number): HTMLElement {
       undefined,
       isError
         ? i18n.t('popup.checkFailed', [a.error ?? i18n.t('popup.unknownError')])
-        : i18n.t('popup.notSignedIn'),
+        : i18n.t('popup.sessionExpired'),
     ),
     action,
   );

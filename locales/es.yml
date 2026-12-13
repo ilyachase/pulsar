@@ -28,7 +28,7 @@ popup:
   openInbox: Abrir bandeja
   signIn: Iniciar sesión
   retry: Reintentar
-  notSignedIn: No has iniciado sesión
+  sessionExpired: La sesión ha caducado
   checkFailed: "No se pudo comprobar: $1"
   unknownError: error desconocido
   disconnect: "Desconectar"

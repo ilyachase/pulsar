@@ -22,9 +22,13 @@ describe('computeBadge', () => {
   it('caps at 99+', () => {
     expect(computeBadge([acc('ok', 150)]).text).toBe('99+');
   });
-  it('shows ? when signed out everywhere and ! on errors only', () => {
-    expect(computeBadge([acc('signed-out')]).text).toBe('?');
+  it('shows ! when no mailbox could be checked: failed or signed out', () => {
+    expect(computeBadge([acc('signed-out')]).text).toBe('!');
     expect(computeBadge([acc('error')]).text).toBe('!');
+  });
+  it('turns orange while a mailbox is signed out', () => {
+    expect(computeBadge([acc('ok', 2), acc('signed-out')]).color).toBe('#e37400');
+    expect(computeBadge([acc('ok', 2)]).color).toBe('#d93025');
   });
 });
 

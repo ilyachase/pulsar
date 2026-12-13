@@ -29,7 +29,7 @@ popup:
   openInbox: Open inbox
   signIn: Sign in
   retry: Retry
-  notSignedIn: Not signed in
+  sessionExpired: Session expired
   checkFailed: "Couldn't check: $1"
   unknownError: unknown error
   disconnect: "Disconnect"

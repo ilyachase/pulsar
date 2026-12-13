@@ -2,6 +2,7 @@ import { storage } from 'wxt/utils/storage';
 import { computeBadge } from '@/lib/badge';
 import { type Disconnected, withoutDisconnected } from '@/lib/disconnected';
 import { i18n, unreadText } from '@/lib/i18n';
+import { knownMailboxesItem, rememberMailboxes, withKnownMailboxes } from '@/lib/known-mailboxes';
 import {
   findNewMessages,
   MAX_SEPARATE_NOTIFICATIONS,
@@ -205,8 +206,15 @@ function poll(withNotifications = true): Promise<State> {
     const startedAt = Date.now();
     try {
       const fetched = await fetchAllAccounts(await disconnectedItem.getValue());
+      // A mailbox whose sign-in ended stays listed as signed out instead of vanishing
+      const known = await knownMailboxesItem.getValue();
+      const remembered = rememberMailboxes(known, fetched);
+      if (remembered !== known) await knownMailboxesItem.setValue(remembered);
       // A mailbox disconnected while this poll was running must not come back
-      const current = withoutDisconnected(fetched, await disconnectedItem.getValue());
+      const current = withoutDisconnected(
+        withKnownMailboxes(fetched, remembered),
+        await disconnectedItem.getValue(),
+      );
       const accounts = sortAccounts(
         hideRecentlyOpened(current, await openedItem.getValue(), startedAt),
         await accountOrderItem.getValue(),

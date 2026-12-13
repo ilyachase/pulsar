@@ -151,6 +151,8 @@ export function parseProtonAccount(
 
 interface ProtonJson {
   Code?: number;
+  /** The HTTP status of the answer (not part of Proton's JSON) */
+  status?: number;
   Responses?: { ID?: string; Response?: { Code?: number } }[];
 }
 
@@ -176,7 +178,8 @@ async function requestApi(
     },
     signal: init.signal ?? AbortSignal.timeout(15_000),
   });
-  if (response.status === 401 || response.status === 403) return { Code: response.status };
+  if (response.status === 401 || response.status === 403)
+    return { Code: response.status, status: response.status };
   let json: ProtonJson;
   try {
     json = (await response.json()) as ProtonJson;
@@ -185,8 +188,15 @@ async function requestApi(
   }
   if (json.Code === STALE_APP) throw new StaleAppError();
   if (!response.ok && json.Code == null) throw new Error(`Proton: HTTP ${response.status}`);
-  return json;
+  return { ...json, status: response.status };
 }
+
+/**
+ * Answers to /auth/refresh that mean the session is over (signed out, or its refresh token expired:
+ * 400 with code 10013); anything else (429, 5xx) is a temporary failure. The same list as Proton's
+ * web client: SESSION_INVALID_REFRESH_STATUSES in packages/shared/lib/api/helpers/refreshHandlers.ts.
+ */
+const SESSION_ENDED_STATUSES = [400, 401, 403, 422];
 
 async function refreshSession(
   uid: string,
@@ -198,6 +208,8 @@ async function refreshSession(
     pending = requestApi('auth/refresh', uid, version, fetchFn, { method: 'POST' })
       .then((result) => {
         if (result.Code === 401 || result.Code === 403) return false;
+        if (result.status !== undefined && SESSION_ENDED_STATUSES.includes(result.status))
+          return false;
         if (result.Code !== 1000) throw new Error(`Proton: ${result.Code ?? 'no status'}`);
         return true;
       })

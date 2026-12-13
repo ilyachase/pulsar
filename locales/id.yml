@@ -24,7 +24,7 @@ popup:
   openInbox: Buka kotak masuk
   signIn: Login
   retry: Coba lagi
-  notSignedIn: Belum login
+  sessionExpired: Sesi berakhir
   checkFailed: "Gagal memeriksa: $1"
   unknownError: error tidak dikenal
   disconnect: "Putuskan"

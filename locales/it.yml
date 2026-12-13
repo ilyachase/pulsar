@@ -28,7 +28,7 @@ popup:
   openInbox: Apri casella
   signIn: Accedi
   retry: Riprova
-  notSignedIn: Accesso non effettuato
+  sessionExpired: Sessione scaduta
   checkFailed: "Impossibile controllare: $1"
   unknownError: errore sconosciuto
   disconnect: "Scollega"

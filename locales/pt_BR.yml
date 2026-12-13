@@ -28,7 +28,7 @@ popup:
   openInbox: Abrir caixa de entrada
   signIn: Fazer login
   retry: Tentar novamente
-  notSignedIn: Login não feito
+  sessionExpired: Sessão expirada
   checkFailed: "Não foi possível verificar: $1"
   unknownError: erro desconhecido
   disconnect: "Desconectar"

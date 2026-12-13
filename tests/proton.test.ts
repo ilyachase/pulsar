@@ -268,6 +268,18 @@ describe('fetchProtonAccounts', () => {
     expect(fetchFn).toHaveBeenCalledTimes(3);
   });
 
+  it('signs out when Proton refuses to renew the session (expired refresh token)', async () => {
+    // What Proton answered for an expired session in the test browser
+    const fetchFn = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith('/auth/refresh')
+        ? Response.json({ Code: 10013, Error: 'Invalid refresh token' }, { status: 400 })
+        : Response.json({ Code: 401 }, { status: 401 }),
+    );
+    expect(await fetchProtonAccounts(fetchFn, async () => [uid])).toMatchObject([
+      { status: 'signed-out' },
+    ]);
+  });
+
   it('keeps a temporary refresh failure as an error instead of signing out', async () => {
     const fetchFn = vi.fn(async (input: RequestInfo | URL) =>
       String(input).endsWith('/auth/refresh')
