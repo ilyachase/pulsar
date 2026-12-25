@@ -54,39 +54,66 @@ export async function markGmailMessageRead(
     const page = await request(base);
     if (!page.ok) return false;
     const ik = (await page.text()).match(/ID_KEY\s*=\s*['"]([^'"]+)['"]/)?.[1];
-    const cookie = await getCookie(base);
-    if (!ik || !cookie?.value) return false;
+    if (!ik) return false;
 
-    const query = new URLSearchParams({
-      v: 'or',
-      ik,
-      at: cookie.value,
-      subui: 'chrome',
-      hl: 'en',
-      ts: String(Date.now()),
-    });
-    const body = new FormData();
-    body.set(
-      's_jr',
-      JSON.stringify([
-        null,
-        [
-          [null, null, null, [null, 3, messageId, messageId, 'l:all', [], [], []]],
-          [null, null, null, null, null, null, [null, true, false]],
-          [null, null, null, null, null, null, [null, true, false]],
-        ],
-        2,
-        null,
-        null,
-        null,
+    const refreshActionToken = async (): Promise<string | null> => {
+      const init = await request(`${base}?${new URLSearchParams({ ui: '2', ik, view: 'up' })}`);
+      if (!init.ok) return null;
+      return (await getCookie(base))?.value ?? null;
+    };
+    const sendAction = async (token: string): Promise<string | null> => {
+      const query = new URLSearchParams({
+        v: 'or',
         ik,
-      ]),
-    );
-    const response = await request(`${base}s/?${query}`, { method: 'POST', body });
-    if (!response.ok) return false;
+        at: token,
+        subui: 'chrome',
+        hl: 'en',
+        ts: String(Date.now()),
+      });
+      const body = new FormData();
+      body.set(
+        's_jr',
+        JSON.stringify([
+          null,
+          [
+            [null, null, null, [null, 3, messageId, messageId, 'l:all', [], [], []]],
+            [null, null, null, null, null, null, [null, true, false]],
+            [null, null, null, null, null, null, [null, true, false]],
+          ],
+          2,
+          null,
+          null,
+          null,
+          ik,
+        ]),
+      );
+      const response = await request(`${base}s/?${query}`, { method: 'POST', body });
+      if (!response.ok) return null;
+      return response.text();
+    };
+
+    let at = (await getCookie(base))?.value ?? null;
+    let refreshed = false;
+    if (!at) {
+      at = await refreshActionToken();
+      refreshed = true;
+    }
+    if (!at) return false;
+
+    let text = await sendAction(at);
+    if (text === null) return false;
     // Google wants the password again before it accepts actions for this account. The address
     // is built here, never taken from the response.
-    if ((await response.text()).includes('/spreauth')) return { signInUrl: `${base}spreauth` };
+    if (text.includes('/spreauth')) return { signInUrl: `${base}spreauth` };
+    if (text.includes('Invalid action token')) {
+      if (refreshed) return false;
+      const freshAt = await refreshActionToken();
+      if (!freshAt || freshAt === at) return false;
+      text = await sendAction(freshAt);
+      if (text === null) return false;
+      if (text.includes('/spreauth')) return { signInUrl: `${base}spreauth` };
+      if (text.includes('Invalid action token')) return false;
+    }
 
     for (let attempt = 0; attempt < VERIFY_ATTEMPTS; attempt++) {
       if (attempt > 0) await wait(VERIFY_INTERVAL_MS);

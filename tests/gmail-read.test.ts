@@ -14,17 +14,27 @@ function server(
     html?: string;
     status?: number;
     response?: string;
+    responses?: string[];
     cookie?: string | null;
+    refreshCookie?: string | null;
+    refreshStatus?: number;
     delayChecks?: number;
   } = {},
 ) {
   let posted = false;
+  let postIndex = 0;
   let checks = 0;
+  let currentCookie: string | null =
+    options.cookie === undefined ? 'test-csrf-token' : options.cookie;
   const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const href = String(input);
     if (init?.method === 'POST') {
+      const body = options.responses
+        ? (options.responses[postIndex] ?? options.responses.at(-1) ?? 'action accepted')
+        : (options.response ?? 'action accepted');
+      postIndex++;
       posted = true;
-      return new Response(options.response ?? 'action accepted', { status: options.status ?? 200 });
+      return new Response(body, { status: options.status ?? 200 });
     }
     if (href.endsWith('feed/atom')) {
       const body =
@@ -33,11 +43,16 @@ function server(
           : (options.after ?? readFeed);
       return new Response(body);
     }
+    if (href.includes('view=up')) {
+      const status = options.refreshStatus ?? 200;
+      if (status >= 200 && status < 300 && options.refreshCookie !== undefined) {
+        currentCookie = options.refreshCookie;
+      }
+      return new Response('', { status });
+    }
     return new Response(options.html ?? "var ID_KEY = 'test-account-key';");
   });
-  const getCookie = vi.fn(async () =>
-    options.cookie === null ? null : { value: options.cookie ?? 'test-csrf-token' },
-  );
+  const getCookie = vi.fn(async () => (currentCookie === null ? null : { value: currentCookie }));
   const wait = vi.fn(async () => {});
   return { fetchFn, getCookie, wait };
 }
@@ -132,6 +147,71 @@ describe('markGmailMessageRead', () => {
     ]) {
       expect(await markGmailMessageRead(url, accountId, server({ after }))).toBe(false);
     }
+  });
+
+  it('initializes GMAIL_AT via view=up when the session cookie is missing', async () => {
+    const deps = server({ cookie: null, refreshCookie: 'fresh-csrf-token' });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(true);
+    expect(deps.fetchFn).toHaveBeenCalledWith(
+      'https://mail.google.com/mail/u/1/?ui=2&ik=test-account-key&view=up',
+      expect.objectContaining({ credentials: 'include', cache: 'no-store' }),
+    );
+    expect(deps.getCookie).toHaveBeenCalledTimes(2);
+    const [href] = deps.fetchFn.mock.calls.find(([, init]) => init?.method === 'POST')!;
+    expect(new URL(String(href)).searchParams.get('at')).toBe('fresh-csrf-token');
+  });
+
+  it('does not send an action when GMAIL_AT is missing and view=up fails', async () => {
+    const deps = server({ cookie: null, refreshCookie: 'fresh-csrf-token', refreshStatus: 403 });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(false);
+    expect(deps.fetchFn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  });
+
+  it('refreshes a stale GMAIL_AT cookie once on Invalid action token and retries', async () => {
+    const deps = server({
+      cookie: 'stale-csrf-token',
+      refreshCookie: 'fresh-csrf-token',
+      responses: [')]}\'\n134&[null,[[null,[null,"Invalid action token",10]]]]', 'action accepted'],
+    });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(true);
+    const posts = deps.fetchFn.mock.calls.filter(([, init]) => init?.method === 'POST');
+    expect(posts).toHaveLength(2);
+    expect(new URL(String(posts[0]?.[0])).searchParams.get('at')).toBe('stale-csrf-token');
+    expect(new URL(String(posts[1]?.[0])).searchParams.get('at')).toBe('fresh-csrf-token');
+  });
+
+  it('returns false immediately when refreshing on Invalid action token does not change the cookie', async () => {
+    const deps = server({
+      cookie: 'stale-csrf-token',
+      refreshCookie: 'stale-csrf-token',
+      response: 'Invalid action token',
+    });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(false);
+    expect(deps.fetchFn.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+    expect(deps.wait).not.toHaveBeenCalled();
+  });
+
+  it('returns false immediately when the retried POST still returns Invalid action token', async () => {
+    const deps = server({
+      cookie: 'stale-csrf-token',
+      refreshCookie: 'fresh-csrf-token',
+      responses: ['Invalid action token', 'Invalid action token'],
+    });
+    expect(await markGmailMessageRead(url, accountId, deps)).toBe(false);
+    expect(deps.fetchFn.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(2);
+    expect(deps.wait).not.toHaveBeenCalled();
+  });
+
+  it('returns signInUrl when the retried POST after token refresh asks for spreauth', async () => {
+    const deps = server({
+      cookie: 'stale-csrf-token',
+      refreshCookie: 'fresh-csrf-token',
+      responses: ['Invalid action token', '<scr "https://evil.test/mail/u/9/spreauth"'],
+    });
+    expect(await markGmailMessageRead(url, accountId, deps)).toEqual({
+      signInUrl: 'https://mail.google.com/mail/u/1/spreauth',
+    });
+    expect(deps.wait).not.toHaveBeenCalled();
   });
 
   it('does not propagate request errors that could contain a token', async () => {
